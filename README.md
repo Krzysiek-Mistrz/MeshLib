@@ -1,5 +1,7 @@
 # MeshLib = hardware-agnostic flooding mesh 4 diff radios
 
+![Version](https://img.shields.io/github/v/tag/Krzysiek-Mistrz/MeshLib) [![CI](https://github.com/Krzysiek-Mistrz/MeshLib/actions/workflows/ci.yml/badge.svg)](https://github.com/Krzysiek-Mistrz/MeshLib/actions/workflows/ci.yml) ![License](https://img.shields.io/badge/license-Modified%20MIT-blue) ![C11](https://img.shields.io/badge/C-11-informational)
+
 Tiny C mesh, it knows nothing about ur radio. U give it 3 callbacks -> send a frame, wait x ms, is the channel
 busy & it handles the rest: header, dedup, TTL, listen-before-talk & forwarding. It works with any radio that can
 send & receive few bytes i mean LoRa, FSK, nRF24, ... on any MCU, the lib has no deps. An example of the
@@ -11,14 +13,55 @@ Lib was born 4 forest fire detection hackathon project, rewritten as standalone 
 | `include/mesh.h`, `src/mesh.c` | The lib. Pure C11, no hardware, no deps |
 | `examples/portalora/` | Example callbacks 4 PortaLoRa, **not** a part of the lib, copy & adapt |
 | `tests/` | Host tests w/ a simulated network, `tests/run.sh` |
-| `docs/` | Diagrams, [architecture.puml](docs/architecture.puml) |
+| `docs/` | Architecture diagram, [architecture.puml](docs/architecture.puml) |
 
 Test status: host tests 2 hops, loops, TTL, broadcast, dedup, listen-before-talk, errors. **The PortaLoRa example only
 compiles, it was not run on hardware as a separate lib**
 
+## Features
+
+- flooding mesh w/ dedup cache, TTL, unicast and broadcast
+- listen-before-talk w/ random backoff, jitter on forwarded frames
+- 8 B header, little-endian, your payload follows
+- no deps, any radio that can send & receive few bytes
+- radio comes in through callbacks in `mesh_config_t`, `tx` and `delay_ms` r required
+
+## Architecture
+
+![architecture](docs/img/architecture.png)
+
+Source in [docs/architecture.puml](docs/architecture.puml).
+
+## Supported platforms and requirements
+
+| Platform | Status |
+|---|---|
+| any MCU w/ a C11 compiler | the core has no hardware deps, host tests simulate a whole network |
+| SX127x via PortaLoRa | `examples/portalora/` compiles, not run on hardware as a separate lib |
+
+Requirements: a C11 compiler and a radio that can send & receive few bytes. CMake 3.16+ if u use the provided
+`CMakeLists.txt`, ESP-IDF registers the lib as a component.
+
+## Installation
+
+```bash
+git submodule add https://github.com/Krzysiek-Mistrz/MeshLib.git
+```
+
+```cmake
+# STM32 or any CMake firmware
+add_subdirectory(MeshLib)
+target_link_libraries(firmware PRIVATE meshlib)
+
+# ESP-IDF, before include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/MeshLib")
+```
+
+Without CMake add `src/mesh.c` and the `include/` dir to your build, thats all.
+
 ## Docs
 
-Diagrams ie. who uses who, send/receive flow, wire format, cache r in [docs/architecture.puml](docs/architecture.puml), start there if u want 2 read the code.
+The architecture diagram, ie. who uses who, is in [docs/architecture.puml](docs/architecture.puml), start there if u want 2 read the code.
 
 ## How it works
 
@@ -144,6 +187,11 @@ RAM of one `mesh_t` = `MESH_MAX_FRAME` + `8 * MESH_CACHE_SIZE` + ~40 B (about 80
 ```sh
 tests/run.sh                                  # needs only a C compiler
 PORTALORA=../PortaLoRa/LoRa tests/run.sh      # + compile check of the PortaLoRa example
+```
+
+```sh
+cmake -S . -B build -DMESH_BUILD_TESTS=ON      # same tests through CTest
+cmake --build build && ctest --test-dir build --output-on-failure
 ```
 
 ## License

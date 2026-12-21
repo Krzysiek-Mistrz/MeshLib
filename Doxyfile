@@ -1,0 +1,17 @@
+# generate w/: mkdir -p build/doxygen && doxygen Doxyfile, output lands in build/doxygen/html
+PROJECT_NAME           = "MeshLib"
+PROJECT_BRIEF          = "hardware agnostic flooding mesh"
+OUTPUT_DIRECTORY       = build/doxygen
+INPUT                  = include README.md
+FILE_PATTERNS          = *.h *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */build*/* */tests/* */examples/*
+USE_MDFILE_AS_MAINPAGE = README.md
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = NO
+JAVADOC_AUTOBRIEF      = YES
+MACRO_EXPANSION        = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = YES
