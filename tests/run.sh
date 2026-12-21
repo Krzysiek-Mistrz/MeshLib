@@ -7,12 +7,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
-cc -std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -fsanitize=address,undefined \
+${CC:-cc} -std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -fsanitize=address,undefined \
     -I"$here/../include" "$here/test_mesh.c" "$here/../src/mesh.c" -o "$out/test_mesh"
 "$out/test_mesh"
 
 if [ -n "$PORTALORA" ]; then
-    cc -std=c11 -Wall -Wextra -Wpedantic -Werror -c -I"$here/../include" -I"$here/../examples/portalora/include" \
+    ${CC:-cc} -std=c11 -Wall -Wextra -Wpedantic -Werror -c -I"$here/../include" -I"$here/../examples/portalora/include" \
         -I"$PORTALORA" "$here/../examples/portalora/src/portalora_glue.c" -o "$out/portalora_glue.o"
     echo "examples/portalora compiles"
 fi

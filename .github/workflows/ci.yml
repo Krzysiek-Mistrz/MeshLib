@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: host tests w/ ASan + UBSan
+        run: tests/run.sh
+      - name: host tests via CMake + CTest
+        run: |
+          cmake -S . -B build -DMESH_BUILD_TESTS=ON
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+  # advisory, the analyzer of older gcc can report false positives
+  analyze:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: gcc static analyzer
+        run: |
+          for f in src/mesh.c; do
+            gcc -std=c11 -fanalyzer -Wall -Wextra -Iinclude -c "$f" -o /dev/null
+          done
+
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: install doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen graphviz
+      - name: build the API docs
+        run: mkdir -p build/doxygen && doxygen Doxyfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-docs
+          path: build/doxygen/html
