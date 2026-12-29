@@ -194,6 +194,10 @@ cmake -S . -B build -DMESH_BUILD_TESTS=ON      # same tests through CTest
 cmake --build build && ctest --test-dir build --output-on-failure
 ```
 
+## Contributing
+
+Issues & PRs welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Built w/ ❤️ using pure C. Krzychu_Mistrz @ 2026 & See [LICENSE](LICENSE).
